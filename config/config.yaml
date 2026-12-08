@@ -1,0 +1,5 @@
+llm:
+  provider: openai
+  model_name: gpt-4.1-mini
+  api_key_env: OPENAI_API_KEY
+  temperature: 0.2
