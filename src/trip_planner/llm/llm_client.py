@@ -65,7 +65,7 @@ if __name__ == "__main__":
     llm = LLM()
     print(llm.config)
     model = llm.get_model()
-    result = model.invoke("hello")
-    print(result)
+    result = model.invoke("hello ")
+    print(result.content)
 
 
