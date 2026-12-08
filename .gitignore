@@ -182,3 +182,5 @@ cython_debug/
 
 .DS_Store
 .python-version
+
+logs
