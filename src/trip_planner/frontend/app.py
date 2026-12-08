@@ -36,6 +36,24 @@ if "message_history" not in st.session_state:
     for message in messages
     if message.type in ("human", "ai")
 ]
+
+###### Side bar #######
+st.sidebar.title("Chats")
+
+st.header("Recent")
+
+# New chat functionality
+if st.sidebar.button("New chat"):
+
+    thread_id = str(uuid.uuid4())
+
+    st.session_state.thread_id = thread_id
+    st.session_state.message_history = []
+
+    st.query_params["thread_id"] = thread_id
+
+    st.rerun()
+
     
 
 # Loading the message in the screen 
