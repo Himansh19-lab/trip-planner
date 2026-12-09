@@ -50,8 +50,8 @@ class LLM():
             model = init_chat_model(
                 model= self.config.model_name,
                 model_provider=self.config.provider,
-                api_key = api_key,
-                temperature = self.config.temperature
+                api_key = api_key
+                #temperature = self.config.temperature
 
             )
             return model
