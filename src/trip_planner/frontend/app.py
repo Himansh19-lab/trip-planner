@@ -22,11 +22,6 @@ def reset_chat():
     st.query_params["thread_id"] = thread_id
     
 
-def add_thread(thread_id):
-    if thread_id not in st.session_state.chat_threads:
-        st.session_state.chat_threads = list(
-            dict.fromkeys(chatbot.get_all_threads()))
-
 def load_conversation(thread_id):
 
     st.session_state['thread_id'] = thread_id
@@ -51,6 +46,32 @@ def get_title(first_message):
 
     return raw_content[:20] + ("..." if len(raw_content) > 20 else "")
 
+def initialize_session():
+    if "thread_id" not in st.session_state:
+
+        thread_id = st.query_params.get("thread_id")
+
+        if not thread_id:
+            thread_id = generate_thread_id()
+            st.query_params['thread_id'] = thread_id
+
+        st.session_state.thread_id = thread_id
+
+
+    if "message_history" not in st.session_state:
+
+        messages = chatbot.get_history(thread_id=st.session_state.thread_id)
+        st.session_state.message_history = [
+        {
+            "role": "user" if message.type == "human" else "assistant",
+            "content": message.content
+        }
+        for message in messages
+        if message.type in ("human", "ai")
+    ]
+
+
+
 # ****************************************
 
 # creating chatbot object
@@ -60,30 +81,7 @@ def get_chatbot():
 chatbot = get_chatbot()
 
 # ******** session setup **************
-
-# Intializing the thread_id if not created
-if "thread_id" not in st.session_state:
-
-    thread_id = st.query_params.get("thread_id")
-
-    if not thread_id:
-        thread_id = generate_thread_id()
-        st.query_params['thread_id'] = thread_id
-
-    st.session_state.thread_id = thread_id
-
-
-if "message_history" not in st.session_state:
-
-    messages = chatbot.get_history(thread_id=st.session_state.thread_id)
-    st.session_state.message_history = [
-    {
-        "role": "user" if message.type == "human" else "assistant",
-        "content": message.content
-    }
-    for message in messages
-    if message.type in ("human", "ai")
-]
+initialize_session()
 
 st.session_state.chat_threads  = chatbot.get_all_threads()
 
@@ -186,8 +184,6 @@ user_input = st.chat_input("Type here..")
 
 if user_input:
     
-    #add_thread(st.session_state.thread_id)
-
     st.session_state['message_history'].append({'role': 'user','content': user_input})
     with st.chat_message("user"):
         st.text(user_input)
@@ -201,4 +197,3 @@ if user_input:
     st.session_state.chat_threads = chatbot.get_all_threads()
     st.rerun()
 
-    
