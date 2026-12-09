@@ -14,7 +14,7 @@ class ChatBot:
         self.workflow  = WorkFlow()
         self.chatbot  = self.workflow.compile()
         self.threads = []
-        self.titles = {}
+
 
     def get_history(self,thread_id: str):
         config = {
@@ -33,45 +33,6 @@ class ChatBot:
             self.threads.append(thread_id)
             logger.info(f"Thread registered: {thread_id}")
             
-    def save_title(self, first_message, thread_id):
-
-        raw_content = getattr(first_message, "content", "").strip()
-
-        if not raw_content:
-            title = "New Chat"
-
-        elif len(raw_content) <= 20:
-            title = raw_content
-
-        else:
-            prompt = f"""
-            Summarize the following message into a short chat title.
-            Strict limit: maximum 20 characters.
-            Output only the title, without quotes or punctuation.
-
-            Message:
-            {raw_content}
-            """
-
-            try:
-                response = LLM().get_model().invoke(prompt)
-                title = response.content.strip().strip("\"'.")
-
-                title = title[:20].rstrip() or raw_content[:20]
-
-            except Exception:
-                logger.exception("Title generation failed")
-                title = raw_content[:20]
-
-        self.titles[thread_id] = title
-
-        logger.info(f"Saved title: {thread_id} -> {title}")
-
-        return title
-
-
-    def get_title(self, thread_id):
-        return self.titles.get(thread_id)
 
     def invoke(self, user_input, thread_id: str = "user_001"):
         try:
