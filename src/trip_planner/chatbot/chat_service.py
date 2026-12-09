@@ -1,9 +1,11 @@
 
+
+
 from langchain_core.messages import HumanMessage
 
 from src.trip_planner.chatbot.workflow import WorkFlow
 from src.trip_planner.utils.logger import Logger
-from src.trip_planner.llm.llm_client import LLM
+
 
 logger = Logger(name="chat_service", log_file='chat_service.log',level='debug')
 
@@ -13,8 +15,11 @@ class ChatBot:
         logger.info("Initializing chatbot")
         self.workflow  = WorkFlow()
         self.chatbot  = self.workflow.compile()
-        self.threads = []
+        #self.threads = []
 
+    # ==========================================
+    # GET CONVERSATION HISTORY
+    # ==========================================
 
     def get_history(self,thread_id: str):
         config = {
@@ -25,8 +30,19 @@ class ChatBot:
         state = self.chatbot.get_state(config)
         return state.values.get("messages",[])
     
+    # ==========================================
+    # GET ALL THREADS FROM POSTGRESQL
+    # ==========================================
+
     def get_all_threads(self):
-        return self.threads
+        checkpointer = self.workflow.checkpointer
+        thread_ids = set()
+        for checkpoint in checkpointer.list(None):
+            thread_id = (checkpoint.config.get("configurable",{}).get("thread_id"))
+            if thread_id:
+                thread_ids.add(thread_id)
+        return thread_ids
+        
 
     def store_thread(self,thread_id):
         if thread_id not in self.threads:
@@ -76,7 +92,7 @@ class ChatBot:
 
 
 if __name__ == "__main__":
-    user_input = "Hello, I want to plan a trip"
+    user_input = "What is my name"
     chatbot = ChatBot()
     response = chatbot.invoke(user_input)
     print(response)

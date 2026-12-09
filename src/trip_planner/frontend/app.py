@@ -24,13 +24,14 @@ def reset_chat():
 
 def add_thread(thread_id):
     if thread_id not in st.session_state.chat_threads:
-        chatbot.store_thread(thread_id)
         st.session_state.chat_threads = list(
             dict.fromkeys(chatbot.get_all_threads()))
 
 def load_conversation(thread_id):
+
     st.session_state['thread_id'] = thread_id
     st.query_params['thread_id'] = thread_id
+
     messages = chatbot.get_history(thread_id=st.session_state.thread_id)
     st.session_state.message_history = [
     {
@@ -62,7 +63,9 @@ chatbot = get_chatbot()
 
 # Intializing the thread_id if not created
 if "thread_id" not in st.session_state:
+
     thread_id = st.query_params.get("thread_id")
+
     if not thread_id:
         thread_id = generate_thread_id()
         st.query_params['thread_id'] = thread_id
@@ -71,6 +74,7 @@ if "thread_id" not in st.session_state:
 
 
 if "message_history" not in st.session_state:
+
     messages = chatbot.get_history(thread_id=st.session_state.thread_id)
     st.session_state.message_history = [
     {
@@ -81,17 +85,16 @@ if "message_history" not in st.session_state:
     if message.type in ("human", "ai")
 ]
 
-if 'chat_threads' not in st.session_state:
-    st.session_state['chat_threads'] = chatbot.get_all_threads()
+st.session_state.chat_threads  = chatbot.get_all_threads()
+
+# if 'chat_threads' not in st.session_state:
+#     st.session_state['chat_threads'] = chatbot.get_all_threads()
 
 # Remove duplicates
 st.session_state.chat_threads = list(
     dict.fromkeys(st.session_state.chat_threads)
 )
 
-# add_thread(st.session_state.thread_id)
-
-# **************************************
 
 # ************* Side bar UI ***************
 st.sidebar.title("Chats")
@@ -104,9 +107,10 @@ if st.sidebar.button("New chat", icon=":material/edit_square:"):
     
 st.sidebar.header("Recent")
 
-for thread_id in st.session_state['chat_threads']:
+for thread_id in reversed(st.session_state['chat_threads']):
     
     messages = chatbot.get_history(thread_id)
+
     first_message = next((msg for msg in messages if msg.type == "human"),None)
     if first_message:
         title = get_title(first_message)
@@ -182,7 +186,7 @@ user_input = st.chat_input("Type here..")
 
 if user_input:
     
-    add_thread(st.session_state.thread_id)
+    #add_thread(st.session_state.thread_id)
 
     st.session_state['message_history'].append({'role': 'user','content': user_input})
     with st.chat_message("user"):
@@ -193,3 +197,8 @@ if user_input:
             user_input=user_input, thread_id=st.session_state.thread_id) if isinstance(message_chunk.content, str))
 
     st.session_state['message_history'].append({'role': 'assistant', 'content':ai_message})
+
+    st.session_state.chat_threads = chatbot.get_all_threads()
+    st.rerun()
+
+    
