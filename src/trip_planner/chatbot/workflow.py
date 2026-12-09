@@ -12,7 +12,7 @@ from src.trip_planner.llm.llm_client import LLM
 from src.trip_planner.utils.logger import Logger
 
 
-logger = Logger(name="WORKFLOW",log_file='workflow',level='debug')
+logger = Logger(name="WORKFLOW",log_file='workflow.log',level='debug')
 
 # =====================================================
 # CHAT STATE
