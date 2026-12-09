@@ -10,7 +10,10 @@ logger = Logger(name= "frontend",log_file="app.log",level='debug')
 
 st.header("Trip Planner")
 
-# ****** utility functions **********
+# ----------------------------------------------
+#               UTITLIES
+# ----------------------------------------------
+
 def generate_thread_id():
     thread_id = str(uuid.uuid4())
     return thread_id
@@ -20,7 +23,6 @@ def reset_chat():
     st.session_state.thread_id = thread_id
     st.session_state.message_history = []
     st.query_params["thread_id"] = thread_id
-    
 
 def load_conversation(thread_id):
 
@@ -69,24 +71,22 @@ def initialize_session():
         for message in messages
         if message.type in ("human", "ai")
     ]
+# ----------------------------------------------
+#       Creating chatbot object
+# ----------------------------------------------
 
-
-
-# ****************************************
-
-# creating chatbot object
 @st.cache_resource
 def get_chatbot():
     return ChatBot()
 chatbot = get_chatbot()
 
-# ******** session setup **************
+# ----------------------------------------------
+#               SESSION SETUP
+# ----------------------------------------------
+
 initialize_session()
 
 st.session_state.chat_threads  = chatbot.get_all_threads()
-
-# if 'chat_threads' not in st.session_state:
-#     st.session_state['chat_threads'] = chatbot.get_all_threads()
 
 # Remove duplicates
 st.session_state.chat_threads = list(
@@ -94,7 +94,10 @@ st.session_state.chat_threads = list(
 )
 
 
-# ************* Side bar UI ***************
+# ----------------------------------------------
+#               SIDE BAR UI 
+# ----------------------------------------------
+
 st.sidebar.title("Chats")
 
 # New chat functionality
@@ -116,14 +119,20 @@ for thread_id in reversed(st.session_state['chat_threads']):
             load_conversation(thread_id)
             st.rerun()
 
-# ---------------- CHAT HISTORY ----------------
-# Loading the message in the screen 
+
+# ----------------------------------------------
+#               CHAT HISTORY
+# ----------------------------------------------
+
+# Loading the message in the current screen 
 for message in st.session_state['message_history']:
     with st.chat_message(message['role']):
         st.text(message['content'])
 
 
-# ------- Styling -------
+# ----------------------------------------------
+#               STYLING
+# ----------------------------------------------
 
 st.markdown(
     """
@@ -179,7 +188,10 @@ st.markdown(
 )
 
 
-# ---------------- USER INPUT ----------------
+# ----------------------------------------------
+#               USER INPUT
+# ----------------------------------------------
+
 user_input = st.chat_input("Type here..")
 
 if user_input:

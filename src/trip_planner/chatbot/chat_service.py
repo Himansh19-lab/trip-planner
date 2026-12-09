@@ -15,7 +15,6 @@ class ChatBot:
         logger.info("Initializing chatbot")
         self.workflow  = WorkFlow()
         self.chatbot  = self.workflow.compile()
-        #self.threads = []
 
     # ==========================================
     # GET CONVERSATION HISTORY
@@ -35,19 +34,17 @@ class ChatBot:
     # ==========================================
 
     def get_all_threads(self):
-        checkpointer = self.workflow.checkpointer
-        thread_ids = set()
-        for checkpoint in checkpointer.list(None):
-            thread_id = (checkpoint.config.get("configurable",{}).get("thread_id"))
-            if thread_id:
-                thread_ids.add(thread_id)
-        return thread_ids
-        
-
-    def store_thread(self,thread_id):
-        if thread_id not in self.threads:
-            self.threads.append(thread_id)
-            logger.info(f"Thread registered: {thread_id}")
+        try:
+            checkpointer = self.workflow.checkpointer
+            thread_ids = set()
+            for checkpoint in checkpointer.list(None):
+                thread_id = (checkpoint.config.get("configurable",{}).get("thread_id"))
+                if thread_id:
+                    thread_ids.add(thread_id)
+            return thread_ids
+        except Exception as e:
+            logger.error(f"Error occur during retrieving threads : {e}")
+            raise
             
 
     def invoke(self, user_input, thread_id: str = "user_001"):
